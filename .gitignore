@@ -63,6 +63,9 @@ tmbootpicker.efi
 # repo's skills/ via the ~/.agents/skills symlink.
 skills/synced/
 
+# Rex Skill gets updated by Rex 
+skills/rex/*
+
 #amazon skills
 skills/amazon*
 skills/*aws*
