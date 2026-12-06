@@ -55,12 +55,11 @@ if [ ! -d "$SKILLS_DIR" ]; then
   exit 1
 fi
 
-# Ensure $AGENTS_DIR exists and is writable. If it's currently a symlink (e.g. a stow
-# link from dotfiles), surface that and bail — the user needs to decide what to do.
-if [ -L "$AGENTS_DIR" ]; then
-  echo "error: $AGENTS_DIR is a symlink (-> $(readlink "$AGENTS_DIR"))." >&2
-  echo "       Likely managed by stow or another dotfile manager." >&2
-  echo "       Remove or replace it before re-running setup.sh." >&2
+# Ensure $AGENTS_DIR exists (or resolves to an existing directory if symlinked,
+# e.g. via stow from dotfiles). Bail only on a dangling symlink.
+if [ -L "$AGENTS_DIR" ] && [ ! -d "$AGENTS_DIR" ]; then
+  echo "error: $AGENTS_DIR is a dangling symlink (-> $(readlink "$AGENTS_DIR"))." >&2
+  echo "       Remove or fix its target before re-running setup.sh." >&2
   exit 1
 fi
 mkdir -p "$AGENTS_DIR"
