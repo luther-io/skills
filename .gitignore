@@ -66,6 +66,19 @@ skills/synced/
 # Rex Skill gets updated by Rex 
 skills/rex/*
 
+# CodeRabbit CLI skills — installed by `coderabbit` CLI
+skills/autofix/
+skills/code-review/
+skills/coderabbit-config/
+
+# Leaf skills — installed by `leaf` CLI
+skills/leaf/
+skills/leaf-*/
+
+# Third-party skills installed via `npx skills`
+skills/frontend-design/
+skills/web-design-guidelines/
+
 #amazon skills
 skills/amazon*
 skills/*aws*
