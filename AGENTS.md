@@ -43,7 +43,7 @@ Skills cross-reference each other by name (e.g. `marshal` mentions `to-issues` a
 
 ## Distribution model (what setup.sh does)
 
-Four destinations, two patterns:
+Five destinations, two patterns:
 
 1. **`~/.agents/skills`** — a single parent symlink pointing at this repo's `skills/`. Tools that follow the AGENTS.md convention pick up everything under `skills/` automatically.
 2. **`~/.claude/skills/<name>`** — one symlink per skill. Claude Code discovers user-level skills by enumerating this directory, so each skill needs its own entry.
