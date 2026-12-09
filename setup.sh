@@ -99,7 +99,8 @@ elif [ ! -L "$AGENT_SKILLS_DIR" ] || [ "$(readlink "$AGENT_SKILLS_DIR")" != "$SK
   echo "skip     twg skills ($AGENT_SKILLS_DIR is not a symlink to $SKILLS_DIR; fix that first)"
 else
   echo "running  twg skills install --yes"
-  twg skills install --yes
+  # A twg failure (e.g. an expired profile login) mustn't stop the linking below.
+  twg skills install --yes || echo "warn: twg skills install failed (exit $?); linking the rest anyway" >&2
 fi
 
 # Physical path of a directory (symlinks resolved), or empty if it doesn't exist.
