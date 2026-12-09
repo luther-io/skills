@@ -79,6 +79,8 @@ Claude Code on a given machine takes the web skills one of two ways — never bo
 
 Either way, local-only skills and the generated `gitbutler` / `twg*` skills are not in the plugin and are always symlinked; OpenCode, Codex and `~/.agents/skills` are unaffected.
 
+One more exception for Claude Code only: `setup.sh` does not link a skill into `~/.claude/skills` when an enabled user-scope Claude Code plugin already ships a skill of the same name (e.g. the `npx skills` Cloudflare bundle next to `cloudflare@cloudflare`), and removes such a link if an earlier run made it. This needs `jq`; without it, or if `claude plugin list --json` fails, `setup.sh` says so and links everything.
+
 ## Adding a new skill
 
 1. Create `skills/<name>/SKILL.md` with the frontmatter above (for a `web` skill, create it in `plugins/lio/skills/<name>/` and symlink `skills/<name>` to it).

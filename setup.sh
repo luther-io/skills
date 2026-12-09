@@ -127,8 +127,14 @@ in_lio_plugin() {
 # them for the other agents; Claude Code would list each one twice if linked.
 # claude.ai's @synced plugins don't count (see the lio rules in AGENTS.md).
 claude_plugin_skills() {
-  command -v claude >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || return 0
-  claude plugin list --json 2>/dev/null |
+  command -v claude >/dev/null 2>&1 || return 0
+  if ! command -v jq >/dev/null 2>&1; then
+    echo "note     jq not found: can't tell which skills Claude Code plugins ship, so none are skipped" >&2
+    return 0
+  fi
+  local json
+  json="$(claude plugin list --json 2>/dev/null)" || return 1
+  printf '%s' "$json" |
     jq -r '.[] | select(.enabled and .scope == "user" and (.id | endswith("@synced") | not)) | .installPath // empty' |
     while IFS= read -r dir; do
       for s in "$dir"/skills/*/; do
@@ -309,7 +315,12 @@ if [ "$switch_to_marketplace" -eq 1 ]; then
   echo "note     auto-update is off by default: in Claude Code, /plugin -> Marketplaces -> luther-io -> Enable auto-update"
 fi
 
-plugin_skills="$(claude_plugin_skills)"
+# A failing `claude plugin list` (or output jq can't read) must not stop the
+# linking: fall back to linking everything, as before the plugin check existed.
+if ! plugin_skills="$(claude_plugin_skills)"; then
+  echo "warn: could not read Claude Code's plugin list; linking every skill into $CLAUDE_SKILLS_DIR" >&2
+  plugin_skills=""
+fi
 if lio_plugin_enabled; then
   link_skills_into "$CLAUDE_SKILLS_DIR" "claude" skip-lio "$plugin_skills"
 else
