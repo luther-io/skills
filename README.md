@@ -20,11 +20,9 @@ The skills currently cover, roughly:
 - **Did we hit the goal?** — `isa-check`: runs each ISC's eval against the current code and updates the ISA's Status. This is the "are we done" check.
 - **Ready to ship** — `improve-codebase-architecture`: once the goal is met, I run this to make sure we're being pragmatic about the code and to spot refactoring opportunities.
 - **Version control** — `gitbutler` (GitButler operations via `but`; generated from the installed CLI by `scripts/refresh-gitbutler-skill.sh`, never edited by hand).
-- **Skill discovery** — `find-skills` (find and install agent skills).
 - **Stack-specific helpers** — `migrate-oxlint`.
 - **Work context (Atlassian)** — `twg*` skills (Jira, Confluence, Bitbucket, status rollups, ownership routing), installed by the `twg` CLI via `setup.sh`; not committed here.
 - **Reminders** — `remctl` (Apple Reminders, local to my Mac and hopefully more secure). I'm also testing Remember The Milk, which is a connector rather than a skill here — handy because it works in the cloud. Still figuring out which suits me.
-- **Window management** — `spaceman` (Spaceman macOS tiling window manager CLI usage, configuration, controls, and troubleshooting).
 
 Wondering what ISA, ISC, AFK, or a tracer bullet is? See [CONVENTIONS.md](./CONVENTIONS.md) — glossary plus example workflows.
 
