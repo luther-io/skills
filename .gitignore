@@ -76,7 +76,6 @@ skills/leaf/
 skills/leaf-*/
 
 # Third-party skills installed via `npx skills`
-skills/frontend-design/
 skills/web-design-guidelines/
 
 #amazon skills
