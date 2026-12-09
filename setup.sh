@@ -122,14 +122,30 @@ in_lio_plugin() {
   [ -L "$SKILLS_DIR/$1" ] && [ "$(resolve_dir "$SKILLS_DIR/$1")" = "$(resolve_dir "$REPO_DIR/plugins/lio/skills/$1")" ]
 }
 
+# Names of the skills that enabled user-scope Claude Code plugins ship (e.g.
+# cloudflare@cloudflare), one per line. skills/ may hold npx-installed copies of
+# them for the other agents; Claude Code would list each one twice if linked.
+# claude.ai's @synced plugins don't count (see the lio rules in AGENTS.md).
+claude_plugin_skills() {
+  command -v claude >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 || return 0
+  claude plugin list --json 2>/dev/null |
+    jq -r '.[] | select(.enabled and .scope == "user" and (.id | endswith("@synced") | not)) | .installPath // empty' |
+    while IFS= read -r dir; do
+      for s in "$dir"/skills/*/; do
+        if [ -f "$s/SKILL.md" ]; then basename "$s"; fi
+      done
+    done | sort -u
+}
+
 # 2) Per-skill destinations: one symlink per skill under each target dir.
 # Claude Code, OpenCode, and Codex all enumerate their skills
 # directory, so each skill needs its own entry rather than a single parent symlink.
 link_skills_into() {
   # $3 = "skip-lio": leave out the skills the lio plugin ships, and remove links
   # to them that an earlier run made (Claude Code would list each one twice).
-  local target_dir="$1" label="$2" mode="${3:-}"
-  local linked=0 replaced=0 skipped=0 unlinked=0
+  # $4: newline-separated skill names to leave out the same way (plugin-shipped).
+  local target_dir="$1" label="$2" mode="${3:-}" skip_names="${4:-}"
+  local linked=0 replaced=0 skipped=0 unlinked=0 plugin_skipped=0
   local skill src link current
 
   for skill_path in "$SKILLS_DIR"/*/; do
@@ -146,6 +162,15 @@ link_skills_into() {
         echo "unlinked $link (now lio:$skill, from the plugin)"
         unlinked=$((unlinked + 1))
       fi
+      continue
+    fi
+
+    if [ -n "$skip_names" ] && printf '%s\n' "$skip_names" | grep -qx "$skill"; then
+      if [ -L "$link" ] && [ "$(resolve_dir "$link")" = "$(resolve_dir "$src")" ]; then
+        rm "$link"
+        echo "unlinked $link (an enabled Claude Code plugin ships $skill)"
+      fi
+      plugin_skipped=$((plugin_skipped + 1))
       continue
     fi
 
@@ -174,6 +199,9 @@ link_skills_into() {
   done
 
   echo "$label: $linked new symlinks, $replaced replaced, $skipped skipped (real dirs)."
+  if [ "$plugin_skipped" -gt 0 ]; then
+    echo "$label: $plugin_skipped skills left to the Claude Code plugins that ship them."
+  fi
   if [ "$mode" = "skip-lio" ]; then
     echo "$label: web skills come from the $LIO_PLUGIN plugin ($unlinked symlinks removed this run)."
   fi
@@ -281,10 +309,11 @@ if [ "$switch_to_marketplace" -eq 1 ]; then
   echo "note     auto-update is off by default: in Claude Code, /plugin -> Marketplaces -> luther-io -> Enable auto-update"
 fi
 
+plugin_skills="$(claude_plugin_skills)"
 if lio_plugin_enabled; then
-  link_skills_into "$CLAUDE_SKILLS_DIR" "claude" skip-lio
+  link_skills_into "$CLAUDE_SKILLS_DIR" "claude" skip-lio "$plugin_skills"
 else
-  link_skills_into "$CLAUDE_SKILLS_DIR" "claude"
+  link_skills_into "$CLAUDE_SKILLS_DIR" "claude" "" "$plugin_skills"
 fi
 link_skills_into "$OPENCODE_SKILLS_DIR" "opencode"
 link_skills_into "$CODEX_SKILLS_DIR" "codex"
