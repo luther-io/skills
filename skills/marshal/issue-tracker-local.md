@@ -13,7 +13,7 @@ Status: open · Type: afk · Blocked by: 0002
 
 ## What
 ## Why
-## Done when
+## Ready to close when
 ```
 
 - The status line holds all metadata: `Status` (open, in progress, done, wontfix), `Type`

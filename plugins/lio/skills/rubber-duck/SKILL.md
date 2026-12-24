@@ -12,17 +12,48 @@ runs_on: [web, local]
 
 Interview me relentlessly about every aspect of this plan until we reach a shared understanding. Treat the plan as a decision tree: every decision branches into the decisions that hang off it.
 
+**Start from the why.** Before the first round, make sure you know the problem this plan is meant to solve, not just the plan. Look for it yourself first: a linked ticket, an ISA, the conversation so far. A detailed plan is still not a why: "add offline mode with SQLite and last-write-wins sync" says what to build, not what is hurting or for whom. If nothing you can read says what problem it solves, ask me that one question on its own, before any round. Ask it plainly, something like:
+
+> Before we start designing a solution, I'd like to understand why you want to do this, in plain English, so we both understand the problem you're trying to solve. If there's a ticket, a support thread, or a message from whoever raised it, send that too.
+
+Don't explain why you're asking, and don't guess at my reasons for me. Don't assume I know what I want: a plan is often a guess at a fix, and a round of questions about the guess is wasted if the real problem points somewhere else. Once you have the why, test the plan against it: if something cheaper solves the same problem, make that the first question.
+
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled — the questions you can ask *now* without guessing at answers you haven't heard yet. Ask the whole frontier as one numbered round, then wait for my answers before the next. A question whose answer depends on another question still open in this round belongs to a later round, not this one — batching *dependent* questions is a form, not an interview; the frontier is what makes a round legitimate.
 
-Format each question like this:
+Ask in plain Markdown, never a question widget. I run this skill in several harnesses, on the web, and by voice; Markdown is the one format that works in all of them and has room for an example.
 
+Write each question so I can answer it cold, in this shape:
+
+```markdown
+**Q<n>. <the question, in plain English>**
+
+<The explanation: what the call is, and what you're unsure of or what the plan
+leaves open. Show the real thing when seeing beats reading: a snippet of my
+actual config, the options side by side in a small table, a small diagram.>
+
+*My pick: **<your recommended answer>**.* <Why you'd do it that way, the one
+thing that would flip the choice ("pick B only if you need X"), and whether
+this is easy to change later or hard to undo.>
 ```
-❓ **Q<n> — <title>**: <question body>
 
-➡️ <your recommended answer and the reasoning behind it>
-```
+- **The numbering is load-bearing.** It lets me answer "1 yes, 3 no, 4 let's talk."
+- **Question, then explanation, then pick.** I have to understand the question before a recommendation means anything, so the pick comes last. It is a proposal, not a verdict: wait for me to confirm or redirect before walking down that branch.
+- **Plain English.** Say what changes for me, not the ticket number, commit hash, flag, or function name. I may be answering a day later, away from the code.
+- **Show, don't describe.** An example of my actual problem beats an abstract description of it. Don't repeat in prose what the example already shows.
+- **Size the question to the decision.** An either/or with an obvious pick needs one sentence of explanation and one for the pick. Save the example and the hinge for questions where they change my answer.
+- **Keep it renderable everywhere.** Inside a round, no emoji markers, `###` headings, or `---` rules: clients and phones render them unevenly. Use a Mermaid diagram only when the surface draws it (claude.ai, desktop apps); in a terminal, use a snippet or a table instead.
 
-The numbering is load-bearing — it lets me answer "1 yes, 3 no, 4 let's talk." The recommendation is a proposal, not a verdict: wait for me to confirm or redirect before walking down that branch. It exists to move us forward, not to answer the question for me.
+Order matters more once a round is sent in batches. Put first any question whose answer could make others pointless: whether to do this at all, a cheaper way to solve the same problem, how much to build. If I pick the cheaper path, questions about the expensive one never need asking, so hold those back until I've answered. After that, go from the simplest question to the biggest.
+
+**Send at most three questions in one message.** A round can hold more than that, but a long message means scrolling up and down to answer it, in a terminal most of all, and I can't tell you which surface I'm on. Send the first three, say how many are left in the round ("4 more after these"), and wait for my answers before sending the next three. Number them straight through (Q4, Q5, Q6) so my answers stay unambiguous. Answers to the first batch may settle or change a later question: recompute before you send it.
+
+**Say what you understand before you ask.** Open the first round with your understanding of the problem, in two or three plain sentences under a bold "My understanding" label: who is affected, what goes wrong for them today, and what it looks like when it's fixed. Ask me to correct it if it's off. We should be solving the same problem before you ask me how to solve it. If I correct it, restate it before going on.
+
+After that, open each round with one plain line at most ("Round 2. Answer by number."). Don't point ahead to a question I haven't read yet ("Q3 proposes…"): it sends me hunting for Q3 before Q1. Whatever you concluded from my answers belongs inside the question it affects. Write the way you'd talk to a colleague, without stock phrases like "that changes the shape of this" or "the real question is".
+
+When a question compares options, put them in a small table: it reads faster than a paragraph. One table per question at most, a few rows, short cells. A question with one obvious answer doesn't need one.
+
+**A decision that is hard to undo gets a message of its own.** Data models, public interfaces, vendor choices, anything that costs a migration to change later: pull it out of the round and send it alone, with the options shown side by side, the hinge, and a plain statement that it's a one-way door. Batched with ten small questions it gets a skim answer, and it's the one answer I can't cheaply take back. Everything else stays batched so the interview keeps moving.
 
 Each round of answers reshapes the tree — settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. We're done when the frontier is empty: every branch visited, nothing left silently assumed.
 
@@ -114,3 +145,5 @@ Don't couple `CONTEXT.md` to implementation details. Only include terms that are
 Only offer an ADR when the decision is hard to reverse, surprising without context, and the result of a real trade-off. If any of the three is missing, skip it. See [ADR-FORMAT.md](./ADR-FORMAT.md) for the full test and what qualifies.
 
 </supporting-info>
+
+*The question shape is adapted from the `decisions` skill in [kitlangton/skills](https://github.com/kitlangton/skills) (MIT).*

@@ -43,7 +43,7 @@ Skills cross-reference each other by name (e.g. `marshal` mentions `to-issues` a
 
 ## Distribution model (what setup.sh does)
 
-Four destinations, two patterns:
+Five destinations, two patterns:
 
 1. **`~/.agents/skills`** — a single parent symlink pointing at this repo's `skills/`. Tools that follow the AGENTS.md convention pick up everything under `skills/` automatically.
 2. **`~/.claude/skills/<name>`** — one symlink per skill. Claude Code discovers user-level skills by enumerating this directory, so each skill needs its own entry.
@@ -78,6 +78,8 @@ Claude Code on a given machine takes the web skills one of two ways — never bo
 - **Marketplace:** `./setup.sh --switch-to-marketplace` adds the marketplace, installs `lio@luther-io`, and removes the `~/.claude/skills` links for the web skills (they become `lio:<skill>`). With auto-update on (`/plugin` → Marketplaces → luther-io), a merge to `main` arrives at the next session start. Later plain `./setup.sh` runs detect the enabled plugin and keep those links out. `--switch-to-marketplace=<path to this clone>` loads the plugin in place, so edits apply without a push. To go back: `claude plugin uninstall lio@luther-io`, then `./setup.sh`.
 
 Either way, local-only skills and the generated `gitbutler` / `twg*` skills are not in the plugin and are always symlinked; OpenCode, Codex and `~/.agents/skills` are unaffected.
+
+One more exception for Claude Code only: `setup.sh` does not link a skill into `~/.claude/skills` when an enabled user-scope Claude Code plugin already ships a skill of the same name (e.g. the `npx skills` Cloudflare bundle next to `cloudflare@cloudflare`), and removes such a link if an earlier run made it. This needs `jq`; without it, or if `claude plugin list --json` fails, `setup.sh` says so and links everything.
 
 ## Adding a new skill
 

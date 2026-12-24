@@ -1,12 +1,12 @@
 ---
 name: to-issues
-description: Break a plan, spec, or PRD into independently-grabbable issues on the project issue tracker using tracer-bullet vertical slices. Use when user wants to convert a plan into issues, create implementation tickets, or break down work into issues.
+description: Break an ISA (or a plan, spec, or PRD) into independently-grabbable issues on the project issue tracker using tracer-bullet vertical slices. Use when user wants to slice an ISA into issues, convert a plan into issues, create implementation tickets, or break down work into issues.
 runs_on: [web, local]
 ---
 
 # To Issues
 
-Break a plan into independently-grabbable issues using vertical slices (tracer bullets).
+Break an initiative into independently-grabbable issues using vertical slices (tracer bullets). The usual source is an ISA and its ISCs; a plan, spec, or PRD works too.
 
 The issue tracker and triage label vocabulary should have been provided to you — run the `marshal` skill if not.
 
@@ -71,57 +71,95 @@ Slices may be 'HITL' or 'AFK'. HITL slices require human interaction, such as an
 
 **Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change — rename a column, retype a shared symbol — whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own issue blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in an issue blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify issue — green is promised only there.
 
-### 5. Quiz the user
+### 5. Check the breakdown with the user
 
-Present the proposed breakdown as a numbered list. For each slice, show:
+Show the breakdown so it can be judged at a glance, then ask only about the calls that are really open.
 
-- **Title**: short descriptive name
-- **Shape**: Task / Bug / Spike (see the templates below)
-- **Type**: HITL / AFK (as a label)
-- **Native fields**: proposed estimate, labels, priority — whatever step 3 found
-- **Parent**: the Story it belongs to, if the tracker has a hierarchy
-- **Blocked by**: which other slices (if any) must complete first
-- **User stories covered**: which user stories this addresses (if the source material has them)
-- **ISCs satisfied**: which ISC IDs this slice satisfies (if the source is an ISA)
+**The breakdown.** One compact table, one row per slice, in dependency order:
 
-With an ISA source, follow the list with the coverage map: each ISC → the slices that satisfy it, with any uncovered ISC or ISC-less slice called out.
+```markdown
+| # | Slice | Shape | Type | Blocked by | Covers |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Capture real webhook payloads | Spike | AFK | | ISC-2 |
+| 2 | Show "Needs EOB" on the work-order report | Task | AFK | 1 | ISC-1, ISC-2 |
+```
 
-Ask the user:
+**Shape** is Task / Bug / Spike (the templates below). **Type** is HITL / AFK. **Covers** holds the ISC IDs or user stories the slice satisfies. Drop a column that would be empty for every row. Proposed native-field values (estimate, priority, labels, parent Story — whatever step 3 found) go in one line under the table: state the default once, and name only the slices that differ.
 
-- Does the granularity feel right? (too coarse / too fine)
-- Are the dependency relationships correct?
-- Should any slices be merged or split further?
-- Are the correct slices marked as HITL and AFK?
-- Are the shapes and field values right?
+When slices block each other in more than a straight line, add a small dependency diagram: a Mermaid flowchart where the surface draws it (claude.ai, desktop apps). In a terminal the **Blocked by** column is enough.
 
-Iterate until the user approves the breakdown.
+With an ISA source, follow the table with the coverage map. Lead each line with what the ISC says, in a few words, so the user doesn't have to look up what "ISC-4" means; then the slices that satisfy it. Call out any uncovered ISC or ISC-less slice.
+
+```markdown
+- **ISC-1** Finance user exports exactly the filtered invoices → slice 1
+- **ISC-4** Over 10,000 invoices: no file, a clear message → slice 3
+```
+
+**The decisions.** A fixed checklist ("does the granularity feel right?") makes the user re-review the whole table to find what you were unsure about. Find those spots yourself — a slice you nearly split or merged, a dependency that could run either way, a slice marked HITL that might be AFK, something the plan doesn't say, a field value you guessed — and ask each one as a numbered question. Use plain Markdown, never a question widget: this skill runs in several harnesses and Markdown works in all of them.
+
+Questions buried in prose get missed, and then your guesses ship as if they were agreed. So make them impossible to miss:
+
+- Put them straight after the table and coverage, under a line that says how many there are in total and that nothing is created until they're answered.
+- Send at most three in one message, simplest first, and say how many are left ("3 more after these"). A long list pushes the table off the screen, and in a terminal the user ends up scrolling back and forth to answer. Number them straight through across messages (Q4, Q5, Q6), and wait for answers before sending the next batch.
+- Everything you need from the user is a numbered question. Never tuck a default into a bullet, a bracket, or an "I assumed…" sentence: if being wrong about it would change an issue, it is a question.
+- Write each one in this order: the question as the title; then what you're unsure of, or what the plan leaves open; then your pick and why you'd do it that way, with what would change your mind. The user has to understand the question before a recommendation means anything.
+- Keep it short: one or two sentences for each part. End the list by saying how to answer.
+
+```markdown
+**3 decisions before I create anything**
+
+**Q1. Merge slices 3 and 4?**
+
+Both change only the report filter, and I can't tell from the plan whether either one is useful without the other.
+
+*My pick: **merge**.* You can't check one without the other, so two tickets would close on the same day anyway. Keep them apart only if two people will work on this at once.
+
+**Q2. …**
+
+Reply with the numbers, like "1 yes, 2 no".
+```
+
+If nothing is open, say so and ask the one question that remains: does this breakdown look right? Iterate until the user approves it.
+
+**When the ISA doesn't answer a question, fix the ISA.** If you had to ask because an ISC is vague, silent, or can't be checked as written ("memory stays flat" — measured how?), the answer belongs in the ISA, not only in an issue. Otherwise the next person to read the ISA hits the same gap, and the issue and the ISA drift apart. Before publishing anything, show the user the ISA change — a dated Decisions entry, plus the sharpened ISC or a new one with the next number — and write it once they approve. Follow `rubber-duck`'s ISA-FORMAT rules: never renumber, and the Decisions entry comes first. For an ISA that lives outside the repo (Confluence, a Jira epic), show the draft and use the tracker tooling. If the gaps are more than a few answers can close, stop and offer `rubber-duck` to rework the ISA.
 
 ### 6. Publish the issues to the issue tracker
 
-**Translate, don't transcribe.** The reader is an experienced software developer who joined the project today: they have not seen the source plan, the planning conversation, or any of its shorthand. Every issue must stand alone.
+**Translate, don't transcribe.** Write for a capable person on the team who has never opened this part of the code and wasn't in the planning conversation: the developer who joined today, the tester who will close the issue, the product owner deciding its priority. They have not seen the source plan or any of its shorthand. Every issue must stand alone, and its body must make sense to all three.
 
 - The plan supplies decisions and evidence — never sentences. Re-derive each issue in your own words, after checking the actual state of the repo.
 - Concise beats complete. Self-contained doesn't mean exhaustive: 2–4 sentences of context, tight bullets, one explanation per fact. Every sentence must change what the assignee does or how they verify it — cut anything else.
 - Explain every citation in one plain sentence instead of name-dropping it. "About 13% of workouts arrive with a corrupted heart-rate series (upstream bug HAE #60)" — never "HAE #60: …". This applies to upstream issue numbers, review findings, and ADRs alike.
-- Specificity scales with code maturity. Cite file paths, line numbers, and real snippets only for code that exists and that you verified while drafting — a concrete `dashboard.controller.js:56` saves the assignee rediscovery. For greenfield work, describe end-to-end behavior and contracts instead. Never invent paths.
-- If a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts.
+- Technical detail lives in **Pointers**, not in the body. The other sections describe behavior a person can see: no file paths, function names, flags, or stack traces there. Paths, line numbers, and snippets go in **Pointers** at the bottom, and only for code that exists and that you verified while drafting — a concrete `dashboard.controller.js:56` saves the assignee rediscovery. For greenfield work there is nothing to point at yet: describe the end-to-end behavior and leave **Pointers** out. Never invent paths.
+- If a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), put it in **Pointers** and note briefly that it came from a prototype. Trim to the decision-rich parts.
 
-**Write plain English, like a teammate, not a spec.**
+**Write plain English, like a teammate, not a spec.** Aim for the way you'd explain it to a smart friend who doesn't work in software: short sentences, one idea each, everyday words. If a sentence needs a second read, split it or cut it.
 
-- Name the real thing: the payer, the person, the file, the prompt. Never abstract roles ("the Owner", "the target system", "the orchestration layer").
+- Write for a person, not an agent: no instructions addressed to an AI, no prompt-style commands ("You must…"), no shorthand from this session.
+- Name the real thing: the payer, the person, the screen, the report. Never abstract roles ("the Owner", "the target system", "the orchestration layer").
 - One check per bullet, written as what happens. No noun piles ("verification, holds, selected claims, and closing are correct").
 - Everyday words over spec jargon: "keep every run", not "preserve execution provenance"; "the call as it happened", not "first-pass qualification evidence". When a project term is unavoidable, link the project's glossary once.
 - No unrequested clarifying asides ("code sends the digits; an AI never does"). They're often wrong and read as filler.
 - If something is genuinely undecided, add an **Open question** section with the question, rather than vague wording around it.
 - Project-wide rules (operating limits, data handling, approval rules) live on the epic or ISA. Don't repeat them in each issue.
 
+**Every issue says how to tell it's ready to close.** The **Ready to close when** section is required in every shape. Each bullet is one short line that a person can check and tick off: "A user who is not in Finance does not see the Export CSV button", not "access control works". Say who or what, then what happens; leave out how it's built. Three to seven bullets is usual — past that, the slice is probably too big. When the check is a command, give the command. With an ISA source, the ISC's eval appears here, phrased as the check to run — don't restate the ISC in a section of its own.
+
+**Make the sections render.** A heading that arrives as literal `## What` makes every issue look broken, so send each tracker the format it actually renders:
+
+- **GitHub, Linear, Gitea / Forgejo, local files** — Markdown, as the templates are written.
+- **Jira** — does not render Markdown unless told to. Send the templates as Markdown and name the format in the call: with the `twg` CLI, `--description-format markdown`. Fall back to HTML (`<h2>` section headings, `<ul><li>` bullets) only when the write command has no Markdown option. Never send Jira wiki markup (`h2. Heading`). The command's `--help` and the tracker tooling in `docs/agents/issue-tracker.md` say which formats it accepts.
+- **Anything else** — check how the tracker takes rich text instead of assuming Markdown.
+
+After creating the first issue, read it back (or open it) and confirm the headings, bullets, code, and links rendered. Fix the format before publishing the rest: one broken issue is a quick edit, twelve is a cleanup job.
+
+Keep the sections in the template's order, and add no sections beyond the template's (an **Open question** section is the one exception).
+
 For each approved slice, publish a new issue using the matching template below. Set metadata (type, estimate, priority, HITL/AFK, parent, dependencies) through the native fields found in step 3, or the status line for local files. Apply the `new` provenance label where the tracker has labels, so each issue is identifiable as agent-created. They enter the inbox state automatically (no state label means inbox).
 
-Publish issues in dependency order (blockers first) so links point at real identifiers. Every template ends with one footer line, and only the parts that apply:
+Publish issues in dependency order (blockers first) so links point at real identifiers. Every issue ends with one footer line, after its last section, and only the parts that apply:
 
 `Spec: <ISA link or path> (ISC-4) · Terms: <glossary link>`
-
-Don't restate the ISC in a separate section: its eval already appears in **Done when**, phrased as the check to run.
 
 <task-template>
 ## What
@@ -130,22 +168,26 @@ Don't restate the ISC in a separate section: its eval already appears in **Done 
 
 ## Why
 
-1–3 sentences: what's broken, missing, or manual today, and what in the code or process is in the way. Cite `path/file:line` when it exists.
+1–3 sentences: what's broken, missing, or manual today, and who it affects.
 
-## Done when
+## Ready to close when
 
-- One checkable outcome per bullet, something a person can tick off
+- One short, checkable line per bullet: who or what, then what happens
 - …
 
 ## Not in this ticket
 
-One line naming nearby work that belongs elsewhere, with its issue IDs. Omit if there's nothing worth naming.
+One line naming nearby work that belongs elsewhere, with its issue IDs. A sibling slice that isn't published yet has no ID: name it in words, and let the native link carry the relation. Omit if there's nothing worth naming.
+
+## Pointers
+
+Where to start in the code: `path/file:line` for the code in the way, a verified snippet, prototype code. Omit if there's nothing to point at.
 </task-template>
 
 <bug-template>
 ## What's broken
 
-The defect in plain English, anchored to the offending `path/file:line` (the code exists by definition).
+The defect in plain English: what the person sees, and what they should see instead.
 
 ## How to reproduce
 
@@ -155,12 +197,16 @@ The defect in plain English, anchored to the offending `path/file:line` (the cod
 
 ## Fix
 
-The known or suspected remedy, and why it's safe for existing callers.
+The known or suspected remedy, and why it's safe for everything else that uses the same code.
 
-## Done when
+## Ready to close when
 
-- The broken case now works
-- Existing callers of the touched code still pass
+- The steps above now give the expected result
+- The tests that cover the touched code still pass (name the command)
+
+## Pointers
+
+The offending `path/file:line` (the code exists by definition), plus any error text or stack trace.
 </bug-template>
 
 <spike-template>
@@ -172,9 +218,9 @@ The specific unknown, and why guessing is riskier than finding out.
 
 The concrete method: stand up a minimal server and capture real requests, run a probe against the live API, read the vendor's actual responses.
 
-## Done when
+## Ready to close when
 
-- The findings or decision are written down where downstream issues can cite them
+- The findings or decision are written down where downstream issues can cite them (say where)
 - Small enabling code (such as the capture harness) may land; shipped features don't
 </spike-template>
 
@@ -182,4 +228,4 @@ Do NOT close or modify any parent issue.
 
 ---
 
-*Inspired by the `to-tickets` skill in [mattpocock/skills](https://github.com/mattpocock/skills); this version has diverged enough to be maintained independently.*
+*Inspired by the `to-tickets` skill in [mattpocock/skills](https://github.com/mattpocock/skills); this version has diverged enough to be maintained independently. The question shape in step 5 is adapted from the `decisions` skill in [kitlangton/skills](https://github.com/kitlangton/skills) (MIT).*

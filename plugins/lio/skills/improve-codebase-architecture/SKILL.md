@@ -51,6 +51,7 @@ Then walk the codebase **yourself** — friction is the signal, and you have to 
 - Where have pure functions been extracted just for testability, but the real bugs hide in how they're called (no **locality**)?
 - Where do tightly-coupled modules leak across their seams?
 - Which parts of the codebase are untested, or hard to test through their current interface?
+- If you had to delete 40–50% of this area and keep exactly the same behaviour, what would go? Concepts, state that could be derived, flags, and layers of indirection count for more than lines.
 
 Apply the **deletion test** to anything you suspect is shallow: would deleting it concentrate complexity, or just move it? A "yes, concentrates" is the signal you want.
 
@@ -67,6 +68,8 @@ Present a numbered list of deepening opportunities. For each candidate:
 
 **ADR conflicts**: if a candidate contradicts an existing ADR, only surface it when the friction is real enough to warrant revisiting the ADR. Mark it clearly (e.g. _"contradicts ADR-0007 — but worth reopening because…"_). Don't list every theoretical refactor an ADR forbids.
 
+**An empty list is a good result.** If nothing clears the deletion test, say the area is in good shape and stop. Leave out cosmetic rewrites and any refactor that only moves complexity into a neighbouring file — that's churn, not depth.
+
 Do NOT propose interfaces yet. Ask the user: "Which of these would you like to explore?"
 
 ### 3. Rubberducking loop
@@ -79,3 +82,5 @@ Side effects happen inline as decisions crystallize:
 - **Sharpening a fuzzy term during the conversation?** Update `CONTEXT.md` right there.
 - **User rejects the candidate with a load-bearing reason?** Offer an ADR, framed as: _"Want me to record this as an ADR so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing — skip ephemeral reasons ("not worth it right now") and self-evident ones. See [ADR-FORMAT.md](../rubber-duck/ADR-FORMAT.md).
 - **Want to explore alternative interfaces for the deepened module?** See [INTERFACE-DESIGN.md](INTERFACE-DESIGN.md).
+
+*The "delete half" question and the empty-list rule are adapted from the `simplify` skill in [kitlangton/skills](https://github.com/kitlangton/skills) (MIT).*
