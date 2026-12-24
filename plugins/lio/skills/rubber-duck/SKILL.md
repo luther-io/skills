@@ -67,10 +67,7 @@ A quick stress-test of a single issue or idea needs no file. But when we're plan
 
 Before the first round, find out whether this initiative already has an ISA. Read `docs/agents/isa.md` if it exists — it says where ISAs live (in-repo `docs/isa/`, Confluence, a Jira epic, or split parent/child). If one exists, the interview **updates** it: every change to the ideal state, a constraint, or an ISC gets a dated Decisions entry. If the initiative belongs under a larger one, link its `Parent:` and inherit the parent's constraints rather than restating them.
 
-Once I confirm, offer to save the ISA:
-
-- **One model** (the default) — write the ISA to its recorded location; with no `docs/agents/isa.md`, use `docs/isa/<topic>.md`, `<topic>` a kebab-case slug (ask me if it isn't obvious). For an external location (Confluence, Jira), show me the draft and write it only after I approve, using the tracker tooling in `docs/agents/issue-tracker.md`.
-- **Several models** — only when the work passes the ADR test (hard to reverse, surprising, or a real trade-off). Save this session's ISA draft as `docs/plans/<model>-<topic>.md` — `<model>` a short slug for the model you are running on (fable, opus, kimi, gpt6, …) — and suggest running the same interview on other models. `reconcile-plans` merges the drafts into the final ISA. For easily-changed work one draft is enough; don't encourage ceremony.
+Once I confirm, offer to save the ISA to its recorded location; with no `docs/agents/isa.md`, use `docs/isa/<topic>.md`, `<topic>` a kebab-case slug (ask me if it isn't obvious). For an external location (Confluence, Jira), show me the draft and write it only after I approve, using the tracker tooling in `docs/agents/issue-tracker.md`.
 
 After the ISA is saved, offer `to-issues` to slice it into issues.
 

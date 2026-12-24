@@ -6,7 +6,7 @@ A cheat sheet for future me (and anyone new): what the jargon means, and which s
 
 I've found it's better to tell the agent *what* I want to accomplish, not *how*. It also lets me check at the end whether we met the goal.
 
-Where ISA lives in the skills: `marshal` records where ISAs go, `rubber-duck` writes them (format: [`skills/rubber-duck/ISA-FORMAT.md`](./skills/rubber-duck/ISA-FORMAT.md)), `reconcile-plans` merges multi-model drafts into one, `to-issues` slices them so each issue cites its ISCs, and `isa-check` runs the evals to tell us whether we're done.
+Where ISA lives in the skills: `marshal` records where ISAs go, `rubber-duck` writes them (format: [`skills/rubber-duck/ISA-FORMAT.md`](./skills/rubber-duck/ISA-FORMAT.md)), `to-issues` slices them so each issue cites its ISCs, and `isa-check` runs the evals to tell us whether we're done.
 
 ## Glossary
 
@@ -30,8 +30,7 @@ Origin: Daniel Miessler, [Writing is closer to thought than code](https://daniel
 | --- | --- |
 | **Rubber-duck / grilling** | `rubber-duck` interviews me in numbered rounds until every decision is made. Answer like "1 yes, 3 no, 4 let's talk." |
 | **Frontier** | The questions answerable *now* — everything whose prerequisites are settled. One round = the whole frontier. |
-| **ADR test** | Is it hard to reverse, surprising, or a real trade-off? If yes → worth an ADR and worth planning on multiple models. If no → one plan is enough. |
-| **Reconcile / council** | `reconcile-plans` merges plans from different models: settled / majority / divergent / unique catches / blind spots. A council = parallel reviewers, one lens each, plans anonymized. |
+| **ADR test** | Is it hard to reverse, surprising, or a real trade-off? If yes → worth an ADR. |
 
 ### Issues
 
@@ -73,8 +72,7 @@ Origin: Daniel Miessler, [Writing is closer to thought than code](https://daniel
 
 1. `/rubber-duck <the idea>` — answer rounds until the frontier is empty. It steers toward ideal state → constraints → ISCs with evals.
 2. It saves the ISA where `docs/agents/isa.md` says (default `docs/isa/<topic>.md`). External (Confluence/Jira) → it shows a draft first.
-3. Passes the ADR test? Drafts go to `docs/plans/<model>-<topic>.md` instead; run step 1 on another model, then `/reconcile-plans <topic>` writes the final ISA.
-4. `/to-issues` — slices the ISA; each issue cites its ISCs, and their evals become acceptance checks. It flags any ISC no issue covers.
+3. `/to-issues` — slices the ISA; each issue cites its ISCs, and their evals become acceptance checks. It flags any ISC no issue covers.
 
 ### Big work project with several intents
 
@@ -111,10 +109,6 @@ Origin: Daniel Miessler, [Writing is closer to thought than code](https://daniel
 ### Something's broken
 
 1. `/diagnose` — reproduce → minimise → hypothesise → instrument → fix → regression test.
-
-### Lost in unfamiliar code
-
-1. `/zoom-out` — purpose, modules, callers, dependencies, where to start reading.
 
 ### Code feels tangled
 
