@@ -66,11 +66,6 @@ skills/synced/
 # Rex Skill gets updated by Rex 
 skills/rex/*
 
-# CodeRabbit CLI skills — installed by `coderabbit` CLI
-skills/autofix/
-skills/code-review/
-skills/coderabbit-config/
-
 # Leaf skills — installed by `leaf` CLI
 skills/leaf/
 skills/leaf-*/
