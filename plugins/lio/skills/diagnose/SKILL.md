@@ -138,4 +138,4 @@ Required before declaring done:
 - [ ] Throwaway prototypes deleted (or moved to a clearly-marked debug location)
 - [ ] The hypothesis that turned out correct is stated in the final handoff; if the user explicitly requested a commit or PR, include it in that message too
 
-**Then ask: what would have prevented this bug?** If the answer involves architectural change (no good test seam, tangled callers, hidden coupling) hand off to the `improve-codebase-architecture` skill with the specifics. Make the recommendation **after** the fix is in, not before — you have more information now than when you started.
+**Then ask: what would have prevented this bug?** If the answer involves architectural change (no good test seam, tangled callers, hidden coupling) hand off to the `improve-codebase-architecture` skill with the specifics. If that skill isn't available (it needs a local repo, so claude.ai doesn't have it), describe the change and why it would have prevented the bug. Make the recommendation **after** the fix is in, not before — you have more information now than when you started.
