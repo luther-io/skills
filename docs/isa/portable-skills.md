@@ -32,6 +32,8 @@ I edit a skill in this repo, merge to main, and it shows up on claude.ai (chat, 
 - 2026-11-12 — No generated skill list: the structure check asserts "in `plugins/lio/skills/` ⇔ `runs_on` includes `web`" instead — with the plugin in its own folder, the folder is the list.
 - 2026-11-12 — `review-pr` joins the web skills — the review needs only the PR's diff and description, which a cloud session's GitHub tools, a connector, or a paste can supply; `isa-check` stays local for now.
 - 2026-11-12 — CI runs `claude plugin validate .` without `--strict` — strict fails on the missing `version`, which stays out so every commit reaches users.
+- 2026-12-17 — improve-codebase-architecture becomes local-only — it needs a repo to walk, which a claude.ai chat doesn't have.
+- 2026-12-17 — zoom-out and reconcile-plans are deleted — unused since they were added.
 
 ## Ideal State Criteria
 
