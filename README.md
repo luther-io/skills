@@ -36,7 +36,7 @@ cd ~/work/personal/skills
 
 ### On claude.ai
 
-The skills that work without a shell (`rubber-duck`, `reconcile-plans`, `to-issues`, `review-pr`, `diagnose`, `zoom-out`, `improve-codebase-architecture`) are also published as a Claude plugin, `lio`, from this repo's marketplace. On claude.ai: Customize → Plugins → Add marketplace → `luther-io/skills`, then install `lio`. In Claude Code:
+The skills that work without a shell (`rubber-duck`, `to-issues`, `review-pr`, `diagnose`) are also published as a Claude plugin, `lio`, from this repo's marketplace. On claude.ai: Customize → Plugins → Add marketplace → `luther-io/skills`, then install `lio`. In Claude Code:
 
 ```sh
 /plugin install lio --marketplace luther-io/skills
