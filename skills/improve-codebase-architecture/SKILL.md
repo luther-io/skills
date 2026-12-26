@@ -3,8 +3,8 @@ name: improve-codebase-architecture
 description: Find deepening opportunities in a codebase, informed by the domain language in CONTEXT.md and the decisions in docs/adr/. Use when the user wants to improve architecture, find refactoring opportunities, consolidate tightly-coupled modules, or make a codebase more testable and AI-navigable.
 source: https://github.com/mattpocock/skills
 source_path: skills/engineering/improve-codebase-architecture
-upstream_ref: 8b36d4fb2635b3c21998dcd8144439c9e5ba7302
-last_reviewed: 2026-08-06
+upstream_ref: 688f28b1fffc493a91d0d92f4a41ec1a8a853194
+last_reviewed: 2026-12-26
 runs_on: [local]
 ---
 
@@ -40,7 +40,14 @@ This skill is _informed_ by the project's domain model. The domain language give
 **Scope before you scan — YAGNI.** Deepening a module pays off by making future changes to it easier, so put extra weight on the parts of the codebase that have recently changed. Decide *where* to look before you look:
 
 - If the user named a direction — a module, a subsystem, a pain point — take it, and skip the inference below.
-- Otherwise, walk back a good stretch of the commit history (`git log --oneline`) to find the codebase's hot spots — the files and areas that keep coming up — and let those paths pull your attention first. If the changes are scattered with no clear hot spot, widen the net.
+- If this is a pre-ship pass, or you're on a feature branch with changes not yet in the default branch, start with the files that branch changed (committed and uncommitted) and their callers. Friction the branch added or made worse comes first; mention older friction only where the branch touches it.
+- Otherwise, find the codebase's hot spots — the files and areas that keep coming up in the commit history — and let those paths pull your attention first. Ignore lockfiles and generated files. Go back further if the history is thin:
+
+  ```sh
+  git log --since="6 months ago" --name-only --format= | sort | uniq -c | sort -rn | head -30
+  ```
+
+  If the changes are scattered with no clear hot spot, widen the net.
 
 Read the project's domain glossary and any ADRs in the area you're touching first.
 
@@ -63,6 +70,9 @@ Present a numbered list of deepening opportunities. For each candidate:
 - **Problem** — why the current architecture is causing friction
 - **Solution** — plain English description of what would change
 - **Benefits** — explained in terms of locality and leverage, and also in how tests would improve
+- **Strength** — `Strong`, `Worth exploring`, or `Speculative`
+
+Order the list strongest first, and end with a **top recommendation**: which candidate you'd tackle first and why.
 
 **Use CONTEXT.md vocabulary for the domain, and [LANGUAGE.md](LANGUAGE.md) vocabulary for the architecture.** If `CONTEXT.md` defines "Order," talk about "the Order intake module" — not "the FooBarHandler," and not "the Order service."
 
@@ -82,5 +92,9 @@ Side effects happen inline as decisions crystallize:
 - **Sharpening a fuzzy term during the conversation?** Update `CONTEXT.md` right there.
 - **User rejects the candidate with a load-bearing reason?** Offer an ADR, framed as: _"Want me to record this as an ADR so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing — skip ephemeral reasons ("not worth it right now") and self-evident ones. See [ADR-FORMAT.md](../rubber-duck/ADR-FORMAT.md).
 - **Want to explore alternative interfaces for the deepened module?** See [INTERFACE-DESIGN.md](INTERFACE-DESIGN.md).
+
+### 4. Wrap up
+
+When the design is settled, summarise it: the deepened module and its interface, what moves behind the seam, which modules and tests get deleted, and which tests replace them. Then ask the user whether to implement it now or hand it to `to-issues` to slice into tickets. Don't start the refactor until they choose.
 
 *The "delete half" question and the empty-list rule are adapted from the `simplify` skill in [kitlangton/skills](https://github.com/kitlangton/skills) (MIT).*
